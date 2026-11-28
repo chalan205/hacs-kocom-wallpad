@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.4.5] - 2026-11-29 (fork: chalan205)
+
+### Home Assistant 2025.12+ 호환성 수정 🛠️
+- **옵션 화면 오류 수정:** `OptionsFlow` 에서 `self.config_entry` 에 직접 대입하던 방식(HA 2025.12 부터 차단됨)을 제거했습니다. 이제 통합 카드의 "구성(옵션)" 버튼이 정상 동작합니다.
+- **옵션 화면 번역 추가:** 옵션 항목(기기 탐색, 연결 타임아웃, 하트비트 간격)에 한/영 설명을 추가했습니다.
+- **설정 시 연결 테스트:** 통합 추가 시 게이트웨이(EW11/ESP32)에 TCP 연결이 되는지 먼저 확인하고, 실패하면 "연결할 수 없습니다" 오류를 보여줍니다. 포트 범위(1~65535)도 검사합니다.
+- **import 안정성:** 송신 큐 아이템의 `Future` 를 모듈 import 시점이 아닌 생성 시점에 만들도록 바꿔, 이벤트 루프 밖에서 모듈을 불러올 때 `RuntimeError` 가 날 가능성을 없앴습니다.
+- **API 정리:** `FlowResult` → `ConfigFlowResult`, `DeviceInfo` import 경로를 `device_registry` 로 변경, 제거된 climate 호환 속성 삭제.
+- **문서:** README 의 잘못된 저장소 주소(`wknight1/kocom-wallpad`) 수정, 최소 HA 버전을 2024.12.0 으로 명시.
+
 ## [2.4.4] - 2026-02-21
 
 ### Critical Stability & Performance Fixes 🛡️

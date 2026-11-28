@@ -9,12 +9,14 @@
                     "port": "Port"
                 },
                 "data_description": {
-                    "host": "If it is serial communication, enter Host and ignore Port."
+                    "host": "IP address of the EW11 or ESP32 gateway",
+                    "port": "TCP port (default 8899)"
                 }
             }
         },
         "abort": {
-            "single_instance_allowed": "Only a single configuration is allowed."
+            "single_instance_allowed": "Only a single configuration is allowed.",
+            "already_configured": "Device is already configured."
         },
         "error": {
             "cannot_connect": "Failed to connect."
@@ -100,6 +102,24 @@
             },
             "ventilation-errcode": {
                 "name": "Ventilation Error Code {id}"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Kocom Wallpad options",
+                "description": "Leave the defaults if unsure. Saving reloads the integration.",
+                "data": {
+                    "scan_interval": "Device discovery on startup (0=off)",
+                    "connection_timeout": "Connection timeout (s)",
+                    "heartbeat_interval": "Heartbeat interval (s, 0=off)"
+                },
+                "data_description": {
+                    "scan_interval": "If greater than 0, light/ventilation states are queried on startup to discover devices. If 0, devices register when operated on the wallpad.",
+                    "connection_timeout": "Maximum time to wait when connecting to the gateway (EW11/ESP32).",
+                    "heartbeat_interval": "How often to check the link and send keep-alive packets when the bus is quiet."
+                }
             }
         }
     }

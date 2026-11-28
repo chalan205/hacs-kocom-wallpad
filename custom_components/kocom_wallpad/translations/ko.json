@@ -9,12 +9,14 @@
                     "port": "포트"
                 },
                 "data_description": {
-                    "host": "시리얼 통신인 경우 호스트에 입력하고 포트는 무시하세요."
+                    "host": "EW11 또는 ESP32 게이트웨이의 IP 주소",
+                    "port": "TCP 포트 (기본 8899)"
                 }
             }
         },
         "abort": {
-            "single_instance_allowed": "단일 구성만 허용됩니다."
+            "single_instance_allowed": "단일 구성만 허용됩니다.",
+            "already_configured": "이미 설정된 장치입니다."
         },
         "error": {
             "cannot_connect": "연결할 수 없습니다."
@@ -61,7 +63,7 @@
                 "name": "엘리베이터 방향 {id}"
             },
             "elevator-floor": {
-                "name":"엘리베이터 층수 {id}"
+                "name": "엘리베이터 층수 {id}"
             },
             "airquality-co2": {
                 "name": "공기질 CO2 {id}"
@@ -100,6 +102,24 @@
             },
             "ventilation-errcode": {
                 "name": "환기 오류코드 {id}"
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "코콤 월패드 옵션",
+                "description": "잘 모르면 기본값 그대로 두세요. 저장하면 통합이 다시 시작됩니다.",
+                "data": {
+                    "scan_interval": "부팅 시 기기 탐색 (0=끄기)",
+                    "connection_timeout": "연결 타임아웃 (초)",
+                    "heartbeat_interval": "연결 감시 간격 (초, 0=끄기)"
+                },
+                "data_description": {
+                    "scan_interval": "0보다 크면 시작할 때 조명/환기 상태를 조회해 기기를 찾습니다. 0이면 월패드에서 기기를 조작할 때 자동 등록됩니다.",
+                    "connection_timeout": "게이트웨이(EW11/ESP32) 연결을 기다리는 최대 시간입니다.",
+                    "heartbeat_interval": "통신이 조용할 때 연결 유지 패킷을 보내는 점검 주기입니다."
+                }
             }
         }
     }

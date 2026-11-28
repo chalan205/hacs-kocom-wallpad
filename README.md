@@ -1,5 +1,7 @@
 # Kocom Wallpad Integration (RS485)
 
+> **Fork 안내:** 이 저장소는 [wknight1/hacs-kocom-wallpad](https://github.com/wknight1/hacs-kocom-wallpad)(원본: [lunDreame/kocom-wallpad](https://github.com/lunDreame/kocom-wallpad))를 포크해 최신 Home Assistant(2025.12 이후)에서 발생하는 오류를 고친 버전입니다. 변경 내역은 [CHANGELOG.md](CHANGELOG.md)의 v2.4.5 항목을 참고하세요.
+
 [![HACS Badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![Version](https://img.shields.io/github/v/release/wknight1/hacs-kocom-wallpad)](https://github.com/wknight1/hacs-kocom-wallpad/releases)
 [![Maintainer](https://img.shields.io/badge/maintainer-wknight1-blue)](https://github.com/wknight1)
@@ -123,9 +125,9 @@ graph TD
 | **Max Accept** | `1` | 동시 접속 제한 (다중 접속 시 충돌 방지) |
 
 ### 2. HACS Installation
-1.  Home Assistant의 **HACS > Integrations** 메뉴로 이동합니다.
-2.  우측 상단 메뉴(⋮)에서 **Custom repositories**를 선택합니다.
-3.  Repository URL에 `https://github.com/wknight1/kocom-wallpad`를 입력하고, 카테고리를 **Integration**으로 선택합니다.
+1.  Home Assistant의 **HACS(2026.11부터 Marketplace)** 메뉴로 이동합니다.
+2.  우측 상단 메뉴(⋮)에서 **Custom repositories**(또는 **GitHub 링크로 추가**)를 선택합니다.
+3.  Repository URL에 `https://github.com/chalan205/hacs-kocom-wallpad`를 입력하고, 카테고리를 **Integration**으로 선택합니다.
 4.  **Kocom Wallpad**를 검색하여 설치하고 HA를 재시작합니다.
 
 ### 3. Integration Configuration

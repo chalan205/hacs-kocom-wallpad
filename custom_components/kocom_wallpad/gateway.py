@@ -26,7 +26,10 @@ class _CmdItem:
     key: DeviceKey
     action: str
     kwargs: dict
-    future: asyncio.Future = field(default_factory=asyncio.get_running_loop().create_future)
+    # 모듈 import 시점이 아닌 객체 생성 시점(이벤트 루프 안)에 Future 를 만든다.
+    # (기존 코드는 import 시 asyncio.get_running_loop() 를 호출해 이벤트 루프 밖에서
+    #  모듈을 불러오면 RuntimeError 가 발생할 수 있었음)
+    future: asyncio.Future = field(default_factory=lambda: asyncio.get_running_loop().create_future())
 
 
 class _PendingWaiter:
@@ -158,7 +161,7 @@ class KocomGateway:
             config_entry_id=self.entry.entry_id,
             identifiers={(DOMAIN, self.host)},
             manufacturer="KOCOM Co., Ltd",
-            model="EW11 Wallpad Gateway",
+            model="RS485 Wallpad Gateway (EW11/ESP32)",
             name=f"Kocom Gateway ({self.host})",
             configuration_url=f"http://{self.host}" if self.port else None
         )
