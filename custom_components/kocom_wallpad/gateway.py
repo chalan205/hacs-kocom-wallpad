@@ -497,9 +497,25 @@ class KocomGateway:
     def get_devices_from_platform(self, platform: Platform) -> list[DeviceState]:
         return self.registry.all_by_platform(platform)
 
+    def _get_stored_state(self, entity_id: str):
+        """저장된(재시작 전) 엔티티 상태를 HA 버전과 무관하게 가져옵니다.
+
+        HA 2026.12 에서 RestoreStateData.last_states 가 제거되고
+        async_get_stored_state() 공개 메서드로 바뀌었습니다.
+        """
+        from homeassistant.helpers import restore_state
+        data = restore_state.async_get(self.hass)
+        getter = getattr(data, "async_get_stored_state", None)
+        if getter is not None:
+            return getter(entity_id)
+        last_states = getattr(data, "last_states", None)  # HA 2026.11 이하
+        if last_states is not None:
+            return last_states.get(entity_id)
+        return None
+
     async def _async_put_entity_dispatch_packet(self, entity_id: str) -> None:
-        from homeassistant.helpers import entity_registry as er, restore_state
-        state = restore_state.async_get(self.hass).last_states.get(entity_id)
+        from homeassistant.helpers import entity_registry as er
+        state = self._get_stored_state(entity_id)
         if not (state and state.extra_data):
             return
         packet = state.extra_data.as_dict().get("packet")
@@ -521,7 +537,14 @@ class KocomGateway:
             entity_registry = er.async_get(self.hass)
             entities = er.async_entries_for_config_entry(entity_registry, self.entry.entry_id)
             for entity in entities:
-                await self._async_put_entity_dispatch_packet(entity.entity_id)
+                # 상태 복원은 부가 기능이므로, 실패해도 통합 시작을 막지 않는다.
+                try:
+                    await self._async_put_entity_dispatch_packet(entity.entity_id)
+                except Exception as err:  # noqa: BLE001
+                    LOGGER.warning(
+                        "Gateway: %s 이전 상태 복원 실패 (무시하고 계속): %r",
+                        entity.entity_id, err,
+                    )
         finally:
             self._restore_mode = False
 

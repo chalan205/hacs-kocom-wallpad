@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.4.6] - 2026-12-03 (fork: chalan205)
+
+### HA 2026.12 호환성 긴급 수정 🚑
+- **통합 시작 실패 수정:** HA 2026.12 에서 `RestoreStateData.last_states` 가 제거되어 `AttributeError: 'RestoreStateData' object has no attribute 'last_states'` 로 통합이 시작되지 않고 모든 기기가 "사용 불가" 가 되던 문제를 고쳤습니다. 새 공개 API `async_get_stored_state()` 를 쓰고, 구버전 HA 에서는 기존 방식으로 동작합니다.
+- **복원 실패 격리:** 재시작 전 상태 복원에 실패해도 경고만 남기고 통합은 정상 시작되도록 했습니다.
+
 ## [2.4.5] - 2026-11-29 (fork: chalan205)
 
 ### Home Assistant 2025.12+ 호환성 수정 🛠️
