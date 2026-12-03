@@ -17,6 +17,10 @@ from .const import (
     SEND_RETRY_MAX,
     SEND_RETRY_GAP,
 )
+
+# 수신 유휴 임계값 (초)
+ZOMBIE_RECONNECT_SEC = 600.0
+RECV_UNAVAILABLE_SEC = 1800.0
 from .models import DeviceKey, DeviceState
 
 
@@ -193,8 +197,9 @@ class KocomGateway:
         """현재 월패드 통신이 가용한지 판단합니다 (2분 이상 무반응 시 불가)."""
         if not self.conn._is_connected():
             return False
-        # 월패드로부터 2분(120초) 이상 패킷이 없으면 가용성 상실로 간주
-        if self.conn.recv_idle_since() > 120:
+        # 월패드로부터 30분 이상 패킷이 없으면 가용성 상실로 간주
+        # (기존 120초: 통신이 조용한 단지에서 기기가 수시로 "사용 불가"가 됨)
+        if self.conn.recv_idle_since() > RECV_UNAVAILABLE_SEC:
             return False
         return True
 
@@ -215,8 +220,10 @@ class KocomGateway:
                 # 수신 유휴 시간 확인
                 recv_idle = self.conn.recv_idle_since()
 
-                # 60초 이상 무반응 시 강제 재연결 (Zombie Connection 방지)
-                if recv_idle > 60.0:
+                # 장시간 무반응 시 강제 재연결 (Zombie Connection 방지)
+                # 기존 60초: 조용한 단지에서 1분마다 불필요하게 재연결됨 -> 10분으로 완화
+                # (끊긴 연결은 TCP keepalive 가 별도로 감지함)
+                if recv_idle > ZOMBIE_RECONNECT_SEC:
                     LOGGER.warning("Gateway: 장시간 무반응(%.1f초) 감지. 연결 재설정을 시도합니다.", recv_idle)
                     await self.conn.reconnect()
                     continue

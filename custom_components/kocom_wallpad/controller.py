@@ -384,6 +384,13 @@ class KocomController:
                 sub_type=SubType.NONE,
             )
             havc_mode = HVACMode.HEAT if frame.payload[0] >> 4 == 0x01 else HVACMode.OFF
+            # 이 집 월패드가 쓰는 "꺼짐" 값을 학습한다 (단지마다 0x00 또는 0x01).
+            # ACK(0xD?) 패킷은 우리가 보낸 값을 그대로 되돌려주므로 제외하고,
+            # 실제 상태 보고(0xB?) 패킷에서만 배운다.
+            if havc_mode == HVACMode.OFF and frame.packet_type == 0x0B:
+                if self._device_storage.get("thermo_off_byte") != frame.payload[0]:
+                    LOGGER.debug("난방 꺼짐 값 학습: 0x%02X", frame.payload[0])
+                    self._device_storage["thermo_off_byte"] = frame.payload[0]
             preset_mode = PRESET_AWAY if frame.payload[1] & 0x0F == 0x01 else PRESET_NONE
             target_temp = float(frame.payload[2])
             current_temp = float(frame.payload[4])
@@ -930,7 +937,13 @@ class KocomController:
 
         if action == "set_hvac":
             hm = kwargs["hvac_mode"]
-            data[0] = 0x11 if hm == HVACMode.HEAT else 0x00
+            if hm == HVACMode.HEAT:
+                data[0] = 0x11
+            else:
+                # 꺼짐 값은 단지마다 다르다. 월패드 상태 보고에서 학습한 값을 쓰고,
+                # 아직 모르면 KHN-893NA 에서 확인된 0x01 을 쓴다.
+                # (0x00 을 보내면 조절기는 ACK 하지만 실제 난방은 꺼지지 않는 단지가 있음)
+                data[0] = self._device_storage.get("thermo_off_byte", 0x01)
             data[1] = 0x00
             data[2] = cur_target
         elif action == "set_preset":
