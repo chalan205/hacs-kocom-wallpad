@@ -914,14 +914,30 @@ class KocomController:
             return data
 
         st = self.gateway.registry.get(key)
+
+        # 코콤 난방 패킷은 켜기/끄기/외출 명령에도 설정 온도(data[2])를 함께 보내야 한다.
+        # 예) 끄기(24℃): AA55 30BC 00 36 00 01 00 00 | 00 00 18 00 ... (kocom_rs485_commands.csv)
+        # 기존 코드는 온도 자리를 0으로 보내서, 일부 월패드가 명령을 무시하거나
+        # 상태만 바뀌고 실제 난방 밸브는 그대로인 문제가 있었다.
+        cur_target = 0
+        if st is not None and isinstance(st.state, dict):
+            try:
+                cur_target = int(st.state.get("target_temp") or 0)
+            except (TypeError, ValueError):
+                cur_target = 0
+        if not 5 <= cur_target <= 40:
+            cur_target = 22  # 상태를 모를 때의 안전한 기본값
+
         if action == "set_hvac":
             hm = kwargs["hvac_mode"]
             data[0] = 0x11 if hm == HVACMode.HEAT else 0x00
             data[1] = 0x00
+            data[2] = cur_target
         elif action == "set_preset":
             pm = kwargs["preset_mode"]
             data[0] = 0x11
             data[1] = 0x01 if pm == PRESET_AWAY else 0x00
+            data[2] = cur_target
         elif action == "set_temperature":
             tt = kwargs["target_temp"]
             data[0] = 0x11
